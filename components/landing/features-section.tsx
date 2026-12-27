@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useActiveInView } from "@/hooks/use-active-in-view";
 
 const features = [
   {
@@ -29,15 +30,19 @@ const features = [
   },
 ];
 
-const featureImages = ["/images/zavod.png", "/images/zavod1.jpg"];
+const featureImages = ["/images/zavod.webp", "/images/zavod1.jpg"];
 
-// Floating dot particles visualization
-function ParticleVisualization() {
+function ParticleVisualization({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef(0);
   const mouseRef = useRef({ x: 0.5, y: 0.5 });
 
   useEffect(() => {
+    if (!active) {
+      cancelAnimationFrame(frameRef.current);
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -63,7 +68,7 @@ function ParticleVisualization() {
     canvas.addEventListener("mousemove", handleMouseMove);
 
     // Generate stable particle positions
-    const COUNT = 70;
+    const COUNT = 45;
     const particles = Array.from({ length: COUNT }, (_, i) => {
       const seed = i * 1.618;
       return {
@@ -76,7 +81,15 @@ function ParticleVisualization() {
     });
 
     let time = 0;
-    const render = () => {
+    let lastFrame = 0;
+    const render = (now: number) => {
+      if (!active) return;
+      if (now - lastFrame < 50) {
+        frameRef.current = requestAnimationFrame(render);
+        return;
+      }
+      lastFrame = now;
+
       const rect = canvas.getBoundingClientRect();
       const w = rect.width;
       const h = rect.height;
@@ -112,14 +125,15 @@ function ParticleVisualization() {
       time += 0.016;
       frameRef.current = requestAnimationFrame(render);
     };
-    render();
+
+    frameRef.current = requestAnimationFrame(render);
 
     return () => {
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(frameRef.current);
     };
-  }, []);
+  }, [active]);
 
   return (
     <canvas
@@ -137,6 +151,7 @@ export function FeaturesSection() {
   const [incomingImage, setIncomingImage] = useState<number | null>(null);
   const [isImageTransitioning, setIsImageTransitioning] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
+  const isActive = useActiveInView(sectionRef);
   const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -152,6 +167,8 @@ export function FeaturesSection() {
   }, []);
 
   useEffect(() => {
+    if (!isActive) return;
+
     const interval = setInterval(() => {
       const next = (activeImage + 1) % featureImages.length;
       setIncomingImage(next);
@@ -174,7 +191,7 @@ export function FeaturesSection() {
         clearTimeout(transitionTimeoutRef.current);
       }
     };
-  }, [activeImage]);
+  }, [activeImage, isActive]);
 
   return (
     <section
@@ -247,7 +264,7 @@ export function FeaturesSection() {
           >
             {/* Left: text content */}
             <div className="relative flex-1 p-8 lg:p-12 bg-black">
-              <ParticleVisualization />
+              <ParticleVisualization active={isActive} />
               <div className="relative z-10">
                 <h3 className="text-4xl lg:text-5xl font-display font-semibold text-white -mt-2 mb-6 group-hover:translate-x-2 transition-transform duration-500">
                   {features[0].title}
@@ -268,7 +285,9 @@ export function FeaturesSection() {
                 src={featureImages[activeImage]}
                 alt=""
                 aria-hidden="true"
-                className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-900 ease-out will-change-[opacity] ${
+                loading="lazy"
+                decoding="async"
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-900 ease-out ${
                   isImageTransitioning ? "opacity-0" : "opacity-100"
                 }`}
                 style={{ transform: "scaleX(-1)" }}
@@ -278,7 +297,9 @@ export function FeaturesSection() {
                   src={featureImages[incomingImage]}
                   alt=""
                   aria-hidden="true"
-                  className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-900 ease-out will-change-[opacity] ${
+                  loading="lazy"
+                  decoding="async"
+                  className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-900 ease-out ${
                     isImageTransitioning ? "opacity-100" : "opacity-0"
                   }`}
                   style={{ transform: "scaleX(-1)" }}

@@ -1,57 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-const steps = [
-  {
-    number: "01",
-    title: "Define",
-    subtitle: "your agent",
-    description: "Describe what your agent should do. Set its capabilities, constraints, and goals in natural language or code.",
-    code: `const researcher = new Agent({
-  role: 'Research Analyst',
-  capabilities: ['web', 'docs', 'api'],
-  memory: true,
-  autonomy: 'full'
-})`,
-  },
-  {
-    number: "02",
-    title: "Assign",
-    subtitle: "the task",
-    description: "Give your agent a mission. It breaks down complex tasks into steps and executes them autonomously.",
-    code: `await researcher.execute({
-  task: 'Analyze competitor pricing',
-  sources: ['public-data', 'news'],
-  output: 'structured-report',
-  deadline: '2h'
-})`,
-  },
-  {
-    number: "03",
-    title: "Monitor",
-    subtitle: "& scale",
-    description: "Track progress in real-time. Spin up more agents as needed. Pay only for compute used.",
-    code: `optimus.dashboard({
-  agents: [researcher],
-  metrics: ['tasks', 'latency', 'cost'],
-  alerts: true
-})
-// 847 tasks completed today`,
-  },
-];
+import Link from "next/link";
+import { useActiveInView } from "@/hooks/use-active-in-view";
+import { howItWorksSteps } from "@/lib/how-it-works";
 
 export function HowItWorksSection() {
   const [activeStep, setActiveStep] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
+  const isActive = useActiveInView(sectionRef);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setIsVisible(true);
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     if (sectionRef.current) observer.observe(sectionRef.current);
@@ -59,106 +24,113 @@ export function HowItWorksSection() {
   }, []);
 
   useEffect(() => {
+    if (!isActive) return;
+
     const interval = setInterval(() => {
-      setActiveStep((prev) => (prev + 1) % steps.length);
+      setActiveStep((prev) => (prev + 1) % howItWorksSteps.length);
     }, 6000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isActive]);
 
   return (
     <section
       id="how-it-works"
       ref={sectionRef}
-      className="relative py-[1px] lg:py-[1px] bg-[oklch(0.09_0.01_260)] text-white overflow-hidden"
+      className="relative overflow-hidden bg-[oklch(0.09_0.01_260)] py-[1px] text-white lg:py-[1px]"
     >
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-white/[0.02] blur-[100px] pointer-events-none" />
+      <div className="pointer-events-none absolute bottom-0 left-0 h-[400px] w-[400px] rounded-full bg-white/[0.02] blur-[100px]" />
 
-      <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12">
-        {/* Header — titre + image cerisier */}
-        <div className="relative mb-0 lg:mb-0 grid lg:grid-cols-2 gap-4 lg:gap-0 items-end">
-          {/* Titre colonne gauche */}
+      <div className="relative z-10 mx-auto max-w-[1400px] px-6 lg:px-12">
+        <div className="relative mb-0 grid items-end gap-4 lg:mb-0 lg:grid-cols-2 lg:gap-0">
           <div className="relative z-30 overflow-visible pb-0 lg:pb-[20px] lg:pr-12">
-            <h2 className={`relative z-30 text-6xl md:text-7xl lg:text-[128px] font-display tracking-tight leading-[0.85] transition-all duration-1000 delay-100 ${
-              isVisible ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0"
-            }`}>
+            <h2
+              className={`relative z-30 font-display text-6xl leading-[0.85] tracking-tight transition-all delay-100 duration-1000 md:text-7xl lg:text-[128px] ${
+                isVisible ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0"
+              }`}
+            >
               <span className="block">Xalqaro ish</span>
-              <span className="block text-white/30 text-[0.62em] leading-[1.1]">imkoniyatlari</span>
+              <span className="block text-[0.62em] leading-[1.1] text-white/30">imkoniyatlari</span>
             </h2>
           </div>
 
-          {/* Image cerisier — se colle en bas sur les blocs */}
-          <div className={`relative z-0 h-[380px] lg:h-[720px] overflow-hidden transition-all duration-1000 delay-200 ${
-            isVisible ? "opacity-100" : "opacity-0"
-          }`}>
+          <div
+            className={`relative z-0 h-[380px] overflow-hidden transition-all delay-200 duration-1000 lg:h-[720px] ${
+              isVisible ? "opacity-100" : "opacity-0"
+            }`}
+          >
             <img
               src="/images/lift.jpg"
+              loading="lazy"
+              decoding="async"
               alt=""
               aria-hidden="true"
-              className="absolute bottom-0 left-0 w-full h-full object-contain object-bottom"
+              className="absolute bottom-0 left-0 h-full w-full object-contain object-bottom"
             />
-            {/* Fade sur le bord gauche */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[oklch(0.09_0.01_260)] via-transparent to-transparent pointer-events-none" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[oklch(0.09_0.01_260)] via-transparent to-transparent" />
           </div>
         </div>
 
-        {/* Horizontal Steps Layout */}
-        <div className="grid lg:grid-cols-3 gap-4">
-          {steps.map((step, index) => (
-            <button
-              key={step.number}
-              type="button"
-              onClick={() => setActiveStep(index)}
-              className={`relative text-left p-8 lg:p-12 border transition-all duration-500 ${
-                activeStep === index 
-                  ? "bg-[#000000] border-white/60" 
-                  : "bg-[#000000] border-white/25 hover:border-white/50"
+        <div className="grid gap-4 lg:grid-cols-3">
+          {howItWorksSteps.map((step, index) => (
+            <Link
+              key={step.slug}
+              href={`/how-it-works/${step.slug}`}
+              onMouseEnter={() => setActiveStep(index)}
+              onFocus={() => setActiveStep(index)}
+              className={`relative block border p-8 text-left transition-all duration-500 lg:p-12 ${
+                activeStep === index
+                  ? "border-white/60 bg-[#000000]"
+                  : "border-white/25 bg-[#000000] hover:border-white/50"
               }`}
             >
-              {/* Step number with animated line */}
-              <div className="flex items-center gap-4 mb-8">
-                <span className={`text-4xl font-display transition-colors duration-300 ${
-                  activeStep === index ? "text-white" : "text-white/20"
-                }`}>
+              <div className="mb-8 flex items-center gap-4">
+                <span
+                  className={`font-display text-4xl transition-colors duration-300 ${
+                    activeStep === index ? "text-white" : "text-white/20"
+                  }`}
+                >
                   {step.number}
                 </span>
-                <div className="flex-1 h-px bg-white/10 overflow-hidden">
+                <div className="h-px flex-1 overflow-hidden bg-white/10">
                   {activeStep === index && (
-                    <div className="h-full bg-white/70 animate-progress" />
+                    <div className="animate-progress h-full bg-white/70" />
                   )}
                 </div>
               </div>
 
-              {/* Title */}
-              <h3 className="text-3xl lg:text-4xl font-display mb-2">
-                {step.title}
-              </h3>
-              <span className="text-xl text-white/40 font-display block mb-6">
-                {step.subtitle}
-              </span>
+              <h3 className="mb-2 font-display text-3xl lg:text-4xl">{step.title}</h3>
+              <span className="mb-6 block font-display text-xl text-white/40">{step.subtitle}</span>
 
-              {/* Description */}
-              <p className={`text-white/60 leading-relaxed transition-opacity duration-300 ${
-                activeStep === index ? "opacity-100" : "opacity-60"
-              }`}>
+              <p
+                className={`leading-relaxed text-white/60 transition-opacity duration-300 ${
+                  activeStep === index ? "opacity-100" : "opacity-60"
+                }`}
+              >
                 {step.description}
               </p>
 
-              {/* Active indicator */}
-              <div className={`absolute bottom-0 left-0 right-0 h-1 bg-white transition-transform duration-500 origin-left ${
-                activeStep === index ? "scale-x-100" : "scale-x-0"
-              }`} />
-            </button>
+              <span className="mt-6 inline-block font-mono text-xs text-white/40">
+                Batafsil →
+              </span>
+
+              <div
+                className={`absolute bottom-0 left-0 right-0 h-1 origin-left bg-white transition-transform duration-500 ${
+                  activeStep === index ? "scale-x-100" : "scale-x-0"
+                }`}
+              />
+            </Link>
           ))}
         </div>
-
-        {/* Code Preview - Large terminal */}
-        
       </div>
 
       <style jsx>{`
         @keyframes progress {
-          from { width: 0%; }
-          to { width: 100%; }
+          from {
+            width: 0%;
+          }
+          to {
+            width: 100%;
+          }
         }
         .animate-progress {
           animation: progress 6s linear forwards;

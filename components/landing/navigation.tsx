@@ -7,9 +7,8 @@ import { Menu, X } from "lucide-react";
 const navLinks = [
   { name: "Capabilities",  href: "#features"      },
   { name: "Process",       href: "#how-it-works"  },
-  { name: "Infra",         href: "#infra"          },
+  { name: "Vakansiyalar",  href: "#vakansiyalar"   },
   { name: "Integrations",  href: "#integrations"  },
-  { name: "Security",      href: "#security"      },
 ];
 
 export function Navigation() {
@@ -98,7 +97,7 @@ export function Navigation() {
       
       {/* Mobile Menu - Full Screen Overlay */}
       <div
-        className={`md:hidden fixed inset-0 bg-background z-40 transition-all duration-500 ${
+        className={`md:hidden fixed inset-0 z-40 bg-black transition-all duration-500 ${
           isMobileMenuOpen 
             ? "opacity-100 pointer-events-auto" 
             : "opacity-0 pointer-events-none"
